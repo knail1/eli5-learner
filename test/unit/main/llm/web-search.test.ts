@@ -138,9 +138,22 @@ function transport(interactions: CassetteInteraction[]) {
 const opus = (): ReturnType<typeof limitsFor> => limitsFor('claude', 'claude-opus-5-5');
 
 describe('model rows (02 §3)', () => {
+  it('the current Claude 5.x ids are listed with their full limits, not the 8k fallback', () => {
+    for (const id of ['claude-fable-5-2', 'claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5']) {
+      const row = MODEL_LIMITS.claude[id];
+      expect(row, id).toBeDefined();
+      expect(row?.maxOutputTokens, id).toBe(128_000);
+      expect(row?.contextTokens, id).toBe(1_000_000);
+      expect(row?.supportsEffort, id).toBe(true);
+      expect(row?.supportsTemperature, id).toBe(false);
+    }
+    expect(limitsFor('claude', 'claude-sonnet-5-5').maxOutputTokens).toBe(128_000);
+    expect(limitsFor('claude', 'claude-not-a-model').maxOutputTokens).toBe(8_000);
+  });
+
   it('current Claude rows and every OpenAI row support web search; haiku 4.5, unknown ids and Bedrock do not', () => {
     for (const [id, row] of Object.entries(MODEL_LIMITS.claude)) {
-      expect(row.supportsWebSearch, id).toBe(id !== 'claude-haiku-4-5');
+      expect(row.supportsWebSearch, id).toBe(!id.startsWith('claude-haiku-'));
     }
     for (const row of Object.values(MODEL_LIMITS.openai)) expect(row.supportsWebSearch).toBe(true);
     expect(fallbackLimits('claude').supportsWebSearch).toBe(false);
