@@ -610,7 +610,7 @@ Rules:
   marked "(default)"), then "Custom…". The selection is the saved model if it is listed; the
   provider default if nothing is saved; Custom if the saved id is not in a non-empty list, or the
   user chose Custom. Custom reveals a text field "Custom model ID" with the default as placeholder;
-  Custom stays selected while the typed id is empty or equals a listed one. Picking a listed model
+  Custom stays selected while the typed id is empty or equals a listed one. While the typed id is not empty and not a listed model, a note under the field says the model runs with cautious limits (8,000 output tokens, no effort setting, no web search) and that long sources may lose the ELI5 or ASD-STE100 tab (02 §5). Picking a listed model
   saves at once; typing saves debounced. While the field has focus, echoes of earlier saves do not
   overwrite newer typing; external changes apply when it is not focused. Switching provider reloads
   the list and leaves Custom. Locked settings disable both controls.
