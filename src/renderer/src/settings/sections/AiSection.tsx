@@ -182,6 +182,12 @@ function ApiKeyPanel(p: { provider: ApiKeyProvider; onChanged(): void }) {
 
 const CUSTOM = '__custom__';
 
+/** 11 §7: shown under "Custom model ID" when the id is not one of the provider's listed models. */
+export const UNLISTED_MODEL_NOTE =
+  "This model isn't in the app's list, so it runs with cautious limits: at most 8,000 output tokens, " +
+  'no effort setting and no web search. Long sources may lose the ELI5 or ASD-STE100 tab. Pick a ' +
+  'listed model for full limits.';
+
 /**
  * Model picker (11 §7): a dropdown of the provider's suggested models, then "Custom…", which
  * reveals a "Custom model ID" field. A listed pick saves at once; typing saves with a delay.
@@ -222,6 +228,9 @@ function ModelField(p: {
   const listed = p.value !== null && suggested.includes(p.value);
   const custom = customChosen || suggested.length === 0 || (p.value !== null && !listed);
   const selected = custom ? CUSTOM : (p.value ?? fallback);
+  // 02 §5: an id the app has no row for runs on the conservative fallback limits; say so.
+  const typed = text.trim();
+  const unlisted = suggested.length > 0 && typed !== '' && !suggested.includes(typed);
 
   return (
     <>
@@ -278,6 +287,11 @@ function ModelField(p: {
             }}
           />
         </label>
+      )}
+      {custom && unlisted && (
+        <p className="note" role="note">
+          {UNLISTED_MODEL_NOTE}
+        </p>
       )}
     </>
   );

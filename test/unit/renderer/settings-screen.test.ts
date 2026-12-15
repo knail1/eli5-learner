@@ -244,6 +244,19 @@ describe('AI section (11 §7)', () => {
     expect(field?.disabled).toBe(true);
   });
 
+  it('warns under Custom when the id is not a listed model, and not for a listed one (02 §5)', async () => {
+    fake.api.llm.models = vi.fn(async () => ok({ suggested: ['model-x', 'model-y'], default: 'model-x' }));
+    const s = settings();
+    s.llm.model = 'my-fine-tune';
+    const host = await mount(s);
+    const ai = section(host, 'ai');
+    expect(ai.textContent).toContain("This model isn't in the app's list");
+    expect(ai.textContent).toContain('8,000 output tokens');
+
+    await type(host.querySelector('input[aria-label="Custom model ID"]'), 'model-y');
+    expect(section(host, 'ai').textContent).not.toContain("This model isn't in the app's list");
+  });
+
   it('shows the key-format error inline and never echoes the key', async () => {
     fake.api.settings.setApiKey = vi.fn(async () => fail('E_KEY_FORMAT', "That doesn't look like an API key"));
     const host = await mount();

@@ -53,7 +53,14 @@ const openaiChat = (contextTokens: number, maxOutputTokens: number): ModelLimits
 
 export const MODEL_LIMITS: Readonly<Record<Exclude<ProviderId, 'bedrock'>, Readonly<Record<string, ModelLimits>>>> = {
   claude: {
+    'claude-fable-5-2': claudeCurrent(1_000_000, 128_000),
     'claude-opus-5-5': claudeCurrent(1_000_000, 128_000),
+    'claude-sonnet-5-5': claudeCurrent(1_000_000, 128_000),
+    'claude-haiku-5-5': {
+      ...claudeCurrent(1_000_000, 128_000),
+      // web_search_20260209 is not offered for Haiku models (02 §5); Ask deeper uses model knowledge.
+      supportsWebSearch: false,
+    },
     'claude-opus-5': claudeCurrent(1_000_000, 128_000),
     'claude-fable-5-1': claudeCurrent(1_000_000, 128_000),
     'claude-fable-5': claudeCurrent(1_000_000, 128_000),
